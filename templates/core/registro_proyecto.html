@@ -1,0 +1,152 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Registrar Proyecto{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow border-0 mb-5">
+            <div class="card-header bg-primary text-white">
+                <h3 class="card-title mb-0">Registrar Nuevo Proyecto</h3>
+            </div>
+            <div class="card-body">
+
+                <div class="alert alert-success d-flex align-items-center">
+                    <div class="fs-2 me-3"></div>
+                    <div>
+                        <strong>Líder del Equipo identificado:</strong> {{ user.username }} <br>
+                        <small>Tu información personal (Matrícula, Nombre, Carrera) se vinculará automáticamente a este
+                            proyecto.</small>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        Por favor corrige los errores indicados abajo.
+                        {{ form.non_field_errors }}
+                    </div>
+                    {% endif %}
+
+                    <h4 class="text-primary mb-3 mt-4">1. Datos del Proyecto</h4>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ form.nombre_proyecto.label }}</label>
+                        {{ form.nombre_proyecto }}
+                        <div class="text-danger small">{{ form.nombre_proyecto.errors }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ form.descripcion.label }}</label>
+                        {{ form.descripcion }}
+                        <div class="text-danger small">{{ form.descripcion.errors }}</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">{{ form.modalidad.label }}</label>
+                            {{ form.modalidad }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">{{ form.materia_relacionada.label }}</label>
+                            {{ form.materia_relacionada }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">{{ form.profesor_asesor.label }}</label>
+                            {{ form.profesor_asesor }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold"> {{ form.archivo_resumen.label }}</label>
+                            {{ form.archivo_resumen }}
+                            <div class="form-text">Sube el documento PDF o Word.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold"> {{ form.archivo_presentacion.label }}</label>
+                            {{ form.archivo_presentacion }}
+                            <div class="form-text">Sube tu presentación o imagen del cartel.</div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h4 class="text-primary mb-3">2. Contacto del Líder</h4>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold"> {{ form.telefono_lider.label }}</label>
+                        {{ form.telefono_lider }}
+                        <div class="form-text">Número celular para contactarte durante la feria.</div>
+                    </div>
+
+                    <hr>
+
+                    <h4 class="text-primary mb-3">3. Equipo (Opcional)</h4>
+                    <p class="text-muted small">Si tienes compañeros de equipo, regístralos aquí. Máximo 7 adicionales.
+                    </p>
+
+                    {{ formset.management_form }}
+
+                    <div class="accordion" id="accordionIntegrantes">
+                        {% for integrante_form in formset %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapse{{ forloop.counter }}">
+                                    Integrante Adicional #{{ forloop.counter }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse"
+                                data-bs-parent="#accordionIntegrantes">
+                                <div class="accordion-body bg-light">
+                                    <div class="row">
+                                        <div class="col-md-4 mb-2">
+                                            <label class="form-label small fw-bold">Matrícula</label>
+                                            {{ integrante_form.matricula }}
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <label class="form-label small fw-bold">Carrera</label>
+                                            {{ integrante_form.carrera }}
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <label class="form-label small fw-bold">Género</label>
+                                            {{ integrante_form.genero }}
+                                        </div>
+
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-bold">Primer Nombre</label>
+                                            {{ integrante_form.primer_nombre }}
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-bold">Segundo Nombre</label>
+                                            {{ integrante_form.segundo_nombre }}
+                                        </div>
+
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-bold">Apellido Paterno</label>
+                                            {{ integrante_form.apellido_paterno }}
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label small fw-bold">Apellido Materno</label>
+                                            {{ integrante_form.apellido_materno }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-grid gap-2 mt-5">
+                        <button type="submit" class="btn btn-success btn-lg fw-bold">💾 FINALIZAR Y REGISTRAR
+                            PROYECTO</button>
+                        <a href="/" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

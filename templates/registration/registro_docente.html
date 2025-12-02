@@ -1,0 +1,68 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Acceso Docentes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-0 mb-5">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="mb-0"><i class="bi bi-person-badge"></i> Acceso para Jueces</h3>
+                <small>Active su cuenta utilizando su Número de Empleado</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Corrija los siguientes
+                            errores:</h6>
+                        <ul class="mb-0 small">
+                            {% for field in form %}
+                            {% for error in field.errors %}
+                            <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                            {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Número de Empleado</label>
+                        {{ form.empleado_id }}
+                        <div class="form-text text-muted">Este número debe coincidir con su registro en nómina.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Correo Institucional</label>
+                        {{ form.email }}
+                    </div>
+
+                    <div class="p-3 bg-light rounded border mt-3">
+                        <h6 class="text-dark fw-bold mb-3">🔐 Seguridad</h6>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Contraseña</label>
+                            {{ form.password_1 }}
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-bold">Confirmar Contraseña</label>
+                            {{ form.password_2 }}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold">Activar Cuenta de Juez</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-white">
+                <small>¿Es Alumno? <a href="{% url 'registro_usuario' %}">Regístrese aquí</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

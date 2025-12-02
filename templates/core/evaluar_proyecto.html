@@ -1,0 +1,131 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Evaluando: {{ proyecto.nombre_proyecto }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <!-- Encabezado del Proyecto a Evaluar -->
+        <div class="card mb-4 border-primary shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="text-muted text-uppercase fw-bold mb-1">Evaluando Proyecto</h6>
+                <h2 class="text-primary fw-bold mb-0">{{ proyecto.nombre_proyecto }}</h2>
+                <span class="badge bg-primary mt-2">{{ proyecto.modalidad }}</span>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Si hay errores generales -->
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-circle-fill"></i> Por favor corrija los errores marcados abajo.
+            </div>
+            {% endif %}
+
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-dark text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-clipboard-check"></i> Rúbrica de Evaluación</h4>
+                    <small class="text-white-50">Califique cada aspecto del 1 al 10</small>
+                </div>
+                <div class="card-body p-4">
+
+                    <!-- Iteramos sobre los campos numéricos de la rúbrica -->
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light rounded border-start border-4 border-info">
+                                <label class="form-label fw-bold h5">{{ form.rubrica_tiempo.label }}</label>
+                                <div class="d-flex align-items-center">
+                                    {{ form.rubrica_tiempo }}
+                                </div>
+                                <small class="text-muted">¿Respetaron el tiempo asignado?</small>
+                                <div class="text-danger small">{{ form.rubrica_tiempo.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light rounded border-start border-4 border-success">
+                                <label class="form-label fw-bold h5">{{ form.rubrica_fluidez.label }}</label>
+                                {{ form.rubrica_fluidez }}
+                                <div class="text-danger small">{{ form.rubrica_fluidez.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light rounded border-start border-4 border-warning">
+                                <label class="form-label fw-bold h5">{{ form.rubrica_metodologia.label }}</label>
+                                {{ form.rubrica_metodologia }}
+                                <div class="text-danger small">{{ form.rubrica_metodologia.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light rounded border-start border-4 border-danger">
+                                <label class="form-label fw-bold h5">{{ form.rubrica_resultados.label }}</label>
+                                {{ form.rubrica_resultados }}
+                                <div class="text-danger small">{{ form.rubrica_resultados.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light rounded border-start border-4 border-primary">
+                                <label class="form-label fw-bold h5">{{ form.rubrica_claridad.label }}</label>
+                                {{ form.rubrica_claridad }}
+                                <div class="text-danger small">{{ form.rubrica_claridad.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light rounded border-start border-4 border-secondary">
+                                <label class="form-label fw-bold h5">{{ form.rubrica_preguntas.label }}</label>
+                                {{ form.rubrica_preguntas }}
+                                <div class="text-danger small">{{ form.rubrica_preguntas.errors }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light rounded border-start border-4 border-dark">
+                                <label class="form-label fw-bold h5">{{ form.rubrica_ingles.label }}</label>
+                                {{ form.rubrica_ingles }}
+                                <small class="text-muted">Calidad del Abstract o uso del idioma</small>
+                                <div class="text-danger small">{{ form.rubrica_ingles.errors }}</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Comentarios y Ética -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold h5"><i class="bi bi-chat-left-quote-fill"></i> Comentarios y
+                            Retroalimentación</label>
+                        {{ form.comentarios }}
+                        <div class="form-text">Estos comentarios pueden ser compartidos con los alumnos posteriormente.
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4 p-3 bg-warning bg-opacity-10 border border-warning rounded">
+                        {{ form.confirmacion_etica }}
+                        <label class="form-check-label fw-bold" for="{{ form.confirmacion_etica.id_for_label }}">
+                            Declaro que he evaluado este proyecto de manera ética e imparcial.
+                        </label>
+                        <div class="text-danger small">{{ form.confirmacion_etica.errors }}</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg fw-bold py-3">
+                            <i class="bi bi-check-circle-fill me-2"></i> Enviar Evaluación Final
+                        </button>
+                        <a href="{% url 'detalle_proyecto' proyecto.proyecto_id %}"
+                            class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ proyecto.nombre_proyecto }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Inicio</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Detalle del Proyecto</li>
+            </ol>
+        </nav>
+        <h1 class="display-5 fw-bold text-dark">{{ proyecto.nombre_proyecto }}</h1>
+        <span class="badge rounded-pill fs-6 mb-3 
+            {% if proyecto.modalidad == 'Presentacion Oral' %}bg-primary
+            {% elif proyecto.modalidad == 'Cartel' %}bg-warning text-dark
+            {% else %}bg-success{% endif %}">
+            {{ proyecto.modalidad }}
+        </span>
+    </div>
+</div>
+
+<div class="row">
+    <!-- COLUMNA IZQUIERDA: Información del Proyecto -->
+    <div class="col-lg-8">
+
+        <!-- PANEL DE JUEZ (Lógica Inteligente) -->
+        {% if es_juez %}
+        <div class="card border-warning mb-4 shadow-sm">
+            <div class="card-header bg-warning text-dark fw-bold">
+                <i class="bi bi-star-fill"></i> Panel de Evaluación
+            </div>
+            <div class="card-body bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+
+                    {% if ya_evaluo %}
+                    <!-- CASO A: Ya evaluó -->
+                    <div>
+                        <h5 class="card-title mb-1 text-success"><i class="bi bi-check-circle-fill"></i> Evaluación
+                            Completada</h5>
+                        <p class="card-text text-muted small mb-0">Ya has registrado tu calificación para este proyecto.
+                        </p>
+                    </div>
+                    <button class="btn btn-secondary disabled" disabled>Enviado</button>
+
+                    {% elif cupo_lleno %}
+                    <!-- CASO B: Cupo Lleno (3 jueces) -->
+                    <div>
+                        <h5 class="card-title mb-1 text-muted"><i class="bi bi-lock-fill"></i> Evaluación Cerrada</h5>
+                        <p class="card-text text-muted small mb-0">Este proyecto ya alcanzó el límite de 3 jueces.</p>
+                    </div>
+                    <button class="btn btn-secondary disabled" disabled>Límite Alcanzado</button>
+
+                    {% else %}
+                    <!-- CASO C: Disponible para evaluar -->
+                    <div>
+                        <h5 class="card-title mb-1">Usted tiene permisos de Juez</h5>
+                        <p class="card-text text-muted small mb-0">Evalúe este proyecto según la rúbrica oficial.</p>
+                    </div>
+                    <a href="{% url 'evaluar_proyecto' proyecto.proyecto_id %}" class="btn btn-dark fw-bold">
+                        <i class="bi bi-pencil-square"></i> Evaluar Ahora
+                    </a>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- DESCRIPCIÓN -->
+        <div class="card shadow-sm mb-4 border-0">
+            <div class="card-header bg-white fw-bold py-3 border-bottom">
+                <i class="bi bi-book-half text-primary me-2"></i> Descripción del Proyecto
+            </div>
+            <div class="card-body">
+                <p class="card-text text-secondary" style="white-space: pre-line;">{{ proyecto.descripcion }}</p>
+            </div>
+        </div>
+
+        <!-- ARCHIVOS ENTREGADOS (Lógica Dueño vs Visitante) -->
+        <div class="card shadow-sm mb-4 border-0">
+            <div
+                class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center border-bottom">
+                <span><i class="bi bi-folder2-open text-warning me-2"></i> Archivos Entregados</span>
+                {% if es_propietario %}
+                <span class="badge bg-success-subtle text-success border border-success px-2">Modo Edición
+                    Activado</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+
+                {% if es_propietario %}
+                <!-- VISTA PARA EL DUEÑO (Formulario de Carga) -->
+                <form method="post" enctype="multipart/form-data" class="p-3 bg-light rounded border">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Resumen Técnico (PDF)</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            {{ archivo_form.archivo_resumen }}
+                            {% if proyecto.archivo_resumen %}
+                            <a href="{{ proyecto.archivo_resumen.url }}" target="_blank"
+                                class="btn btn-sm btn-outline-primary" title="Ver actual"><i class="bi bi-eye"></i></a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Presentación Visual (PDF/PPT)</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            {{ archivo_form.archivo_presentacion }}
+                            {% if proyecto.archivo_presentacion %}
+                            <a href="{{ proyecto.archivo_presentacion.url }}" target="_blank"
+                                class="btn btn-sm btn-outline-primary" title="Ver actual"><i class="bi bi-eye"></i></a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-success btn-sm fw-bold px-3">
+                            <i class="bi bi-cloud-upload-fill me-1"></i> Guardar Archivos
+                        </button>
+                    </div>
+                </form>
+
+                {% else %}
+                <!-- VISTA PARA JUECES Y VISITANTES (Solo lectura) -->
+                <div class="list-group list-group-flush">
+                    <!-- Resumen -->
+                    <div
+                        class="list-group-item d-flex justify-content-between align-items-center px-0 border-0 border-bottom">
+                        <div>
+                            <i class="bi bi-file-earmark-text text-secondary me-2"></i>
+                            <strong>Resumen Técnico</strong>
+                        </div>
+                        {% if proyecto.archivo_resumen %}
+                        <a href="{{ proyecto.archivo_resumen.url }}" target="_blank"
+                            class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download me-1"></i> Descargar
+                        </a>
+                        {% else %}
+                        <span class="badge bg-light text-secondary border">Pendiente</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Presentación -->
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
+                        <div>
+                            <i class="bi bi-file-earmark-slides text-danger me-2"></i>
+                            <strong>Presentación Visual</strong>
+                        </div>
+                        {% if proyecto.archivo_presentacion %}
+                        <a href="{{ proyecto.archivo_presentacion.url }}" target="_blank"
+                            class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download me-1"></i> Descargar
+                        </a>
+                        {% else %}
+                        <span class="badge bg-light text-secondary border">Pendiente</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: Agenda y Datos -->
+    <div class="col-lg-4">
+
+        <div class="card shadow-sm mb-4 border-0 border-top border-4 border-primary">
+            <div class="card-header bg-white text-primary fw-bold border-bottom">
+                <i class="bi bi-calendar-event me-2"></i> Agenda
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item py-3 border-0 border-bottom">
+                    <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.75rem;">Hora de
+                        Presentación</small>
+                    {% if proyecto.fecha_hora_presentacion %}
+                    <span class="fs-5">{{ proyecto.fecha_hora_presentacion|date:"h:i A" }}</span>
+                    <div class="small text-muted">{{ proyecto.fecha_hora_presentacion|date:"l d, F Y" }}</div>
+                    {% else %}
+                    <span class="text-muted fst-italic">Por definir</span>
+                    {% endif %}
+                </li>
+                <li class="list-group-item py-3 border-0 border-bottom">
+                    <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.75rem;">Lugar</small>
+                    <span class="fw-bold">{{ proyecto.aula_asignada|default:"Por asignar" }}</span>
+                </li>
+                <li class="list-group-item py-3 border-0">
+                    <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 0.75rem;">Materia</small>
+                    {{ proyecto.materia.nombre_materia }}
+                </li>
+            </ul>
+        </div>
+
+        <div class="card shadow-sm mb-3 border-0">
+            <div class="card-body">
+                <h6 class="fw-bold text-muted mb-3 pb-2 border-bottom"><i
+                        class="bi bi-person-lines-fill me-2"></i>Contacto</h6>
+                <div class="mb-3">
+                    <small class="d-block text-muted text-uppercase" style="font-size: 0.7rem;">Teléfono Líder</small>
+                    <strong>{{ proyecto.telefono_contacto }}</strong>
+                </div>
+                <div>
+                    <small class="d-block text-muted text-uppercase" style="font-size: 0.7rem;">Profesor Asesor</small>
+                    <strong>{{ proyecto.profesor }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid mt-4">
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-short"></i> Volver al inicio
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

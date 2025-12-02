@@ -1,0 +1,122 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Crear Cuenta{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow border-0 mb-5">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h3 class="mb-0"> Registro de Estudiante</h3>
+                <small>Crea tu cuenta para inscribir proyectos</small>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{% url 'registro_usuario' %}">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> No se pudo registrar:
+                        </h5>
+                        <ul class="mb-0">
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+
+                            {% for field in form %}
+                            {% for error in field.errors %}
+                            <li>
+                                <strong>{{ field.label }}:</strong> {{ error }}
+                            </li>
+                            {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <h5 class="text-success mb-3 border-bottom pb-2">1. Datos Personales</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Matrícula</label>
+                        {{ form.matricula }}
+                        <div class="text-danger small">{{ form.matricula.errors }}</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Primer Nombre</label>
+                            {{ form.primer_nombre }}
+                            <div class="text-danger small">{{ form.primer_nombre.errors }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Segundo Nombre</label>
+                            {{ form.segundo_nombre }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Apellido Paterno</label>
+                            {{ form.apellido_paterno }}
+                            <div class="text-danger small">{{ form.apellido_paterno.errors }}</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Apellido Materno</label>
+                            {{ form.apellido_materno }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Carrera</label>
+                            {{ form.carrera }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Género</label>
+                            {{ form.genero }}
+                        </div>
+                    </div>
+
+                    <h5 class="text-success mb-3 border-bottom pb-2 mt-4">2. Datos de Cuenta</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Nombre de Usuario</label>
+                            {{ form.username }}
+                            <div class="text-danger small">{{ form.username.errors }}</div>
+                            <div class="form-text small text-muted">{{ form.username.help_text }}</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Correo Electrónico</label>
+                            {{ form.email }}
+                            <div class="text-danger small">{{ form.email.errors }}</div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded border mt-3">
+                        <h6 class="text-dark fw-bold mb-3">🔐 Seguridad</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Contraseña</label>
+                            {{ form.password1 }}
+                            <div class="text-danger small">{{ form.password1.errors }}</div>
+                            <div class="form-text small text-muted">{{ form.password1.help_text }}</div>
+                        </div>
+
+                        <div class="mb-0">
+                            <label class="form-label fw-bold">Confirmar Contraseña</label>
+                            {{ form.password2 }}
+                            <div class="text-danger small">{{ form.password2.errors }}</div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-success btn-lg fw-bold">Registrarme y Entrar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-white">
+                <small>¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia Sesión aquí</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
